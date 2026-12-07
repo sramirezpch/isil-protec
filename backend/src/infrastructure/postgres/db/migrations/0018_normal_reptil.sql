@@ -1,0 +1,2 @@
+CREATE INDEX "client_phone_prefix_idx" ON "client" USING btree ("phone" text_pattern_ops);--> statement-breakpoint
+CREATE INDEX "client_alias_tiktok_prefix_idx" ON "client" USING btree (lower("alias_tiktok") text_pattern_ops);

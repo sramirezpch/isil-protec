@@ -5,7 +5,6 @@ import SaleFormModal from "../components/SaleFormModal";
 import {
 	cancelSale,
 	createSale,
-	getClients,
 	getProducts,
 	getSales,
 	type Sale,
@@ -48,12 +47,11 @@ export const Route = createFileRoute("/ventas")({
 	},
 	loaderDeps: ({ search: { q, status, page } }) => ({ q, status, page }),
 	loader: async ({ deps: { q, status, page } }) => {
-		const [{ sales, limit }, clients, products] = await Promise.all([
+		const [{ sales, limit }, products] = await Promise.all([
 			getSales({ query: q, status, page }),
-			getClients(),
 			getProducts(),
 		]);
-		return { sales, limit, clients, products };
+		return { sales, limit, products };
 	},
 	component: RouteComponent,
 	pendingComponent: () => (
@@ -87,7 +85,7 @@ const toSaleData = (sale: Sale): SaleData => ({
 });
 
 function RouteComponent() {
-	const { sales, limit, clients, products } = Route.useLoaderData();
+	const { sales, limit, products } = Route.useLoaderData();
 	const { q, status, page = 1 } = Route.useSearch();
 	const navigate = Route.useNavigate();
 	const router = useRouter();
@@ -359,7 +357,7 @@ function RouteComponent() {
 				<SaleFormModal
 					title="Nueva Venta"
 					submitLabel="Confirmar Registro"
-					catalogs={{ clients, products }}
+					catalogs={{ products }}
 					onClose={() => setCreating(false)}
 					onConfirm={registrarVenta}
 				/>
@@ -370,8 +368,17 @@ function RouteComponent() {
 					key={editing.id}
 					title="Editar Venta"
 					submitLabel="Guardar Cambios"
-					catalogs={{ clients, products }}
+					catalogs={{ products }}
 					initial={toSaleData(editing)}
+					initialClient={
+						editing.client
+							? {
+									...editing.client,
+									aliasTiktok: null,
+									active: true,
+								}
+							: undefined
+					}
 					onClose={() => setEditing(null)}
 					onConfirm={editarVenta}
 				/>

@@ -11,6 +11,7 @@ import {
 	getClients,
 	updateClient,
 } from "../lib/api";
+import { clientFormToData } from "../lib/client";
 
 type ClientesSearch = { q?: string };
 
@@ -48,15 +49,6 @@ const filterClass =
 const fullName = (client: Client) =>
 	[client.name, client.lastName].filter(Boolean).join(" ");
 
-// The create form leaves blank optional fields out instead of storing ""
-const toClientData = (data: ClientFormData): ClientData => ({
-	phone: data.phone,
-	...(data.name && { name: data.name }),
-	...(data.lastName && { lastName: data.lastName }),
-	...(data.aliasTiktok && { aliasTiktok: data.aliasTiktok }),
-	active: data.active,
-});
-
 function RouteComponent() {
 	const clients = Route.useLoaderData();
 	const { q } = Route.useSearch();
@@ -81,7 +73,7 @@ function RouteComponent() {
 
 	// Mutations don't return the client, so reload the list after each one
 	const crearCliente = async (data: ClientFormData) => {
-		await createClient(toClientData(data));
+		await createClient(clientFormToData(data));
 		await router.invalidate();
 		setCreating(false);
 	};
