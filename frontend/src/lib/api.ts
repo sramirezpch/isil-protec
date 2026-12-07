@@ -374,6 +374,15 @@ export type ClientData = {
 	active: boolean;
 };
 
+export type ClientLookup = {
+	id: string;
+	phone: string;
+	name: string | null;
+	lastName: string | null;
+	aliasTiktok: string | null;
+	active: boolean;
+};
+
 // The backend matches `q` against phone, name or TikTok alias
 export async function getClients(query?: string): Promise<Client[]> {
 	const params = query ? `?${new URLSearchParams({ q: query })}` : "";
@@ -385,8 +394,40 @@ export async function getClients(query?: string): Promise<Client[]> {
 	return body.data.clients;
 }
 
-export function createClient(client: ClientData): Promise<void> {
-	return sendJson("POST", "/client", client, "Error al registrar el cliente");
+export async function searchClients(
+	query: string,
+	signal?: AbortSignal,
+): Promise<ClientLookup[]> {
+	const params = new URLSearchParams({ q: query });
+	const res = await fetch(`${API_URL}/client/search?${params}`, { signal });
+	if (!res.ok) {
+		const body: ApiResponse<{ message?: string }> | null = await res
+			.json()
+			.catch(() => null);
+		throw new Error(
+			body?.data.message ?? `Error al buscar clientes (${res.status})`,
+		);
+	}
+	const body: ApiResponse<{ clients: ClientLookup[] }> = await res.json();
+	return body.data.clients;
+}
+
+export async function createClient(client: ClientData): Promise<ClientLookup> {
+	const res = await fetch(`${API_URL}/client`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify(client),
+	});
+	if (!res.ok) {
+		const body: ApiResponse<{ message?: string }> | null = await res
+			.json()
+			.catch(() => null);
+		throw new Error(
+			body?.data.message ?? `Error al registrar el cliente (${res.status})`,
+		);
+	}
+	const body: ApiResponse<{ client: ClientLookup }> = await res.json();
+	return body.data.client;
 }
 
 export function updateClient(

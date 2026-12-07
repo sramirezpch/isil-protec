@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import type { Client, Product, SaleData } from "../lib/api";
+import type { ClientLookup, Product, SaleData } from "../lib/api";
 import {
 	dateInputToIso,
 	formatMoney,
 	isoToDateInput,
 	todayDateInput,
 } from "../lib/purchase";
-import { formatClientName } from "../lib/sale";
+import ClientPicker from "./ClientPicker";
 
 export type SaleCatalogs = {
-	clients: Client[];
 	products: Product[];
 };
 
@@ -18,6 +17,7 @@ type Props = {
 	submitLabel: string;
 	catalogs: SaleCatalogs;
 	initial?: SaleData;
+	initialClient?: ClientLookup;
 	onClose: () => void;
 	onConfirm: (data: SaleData) => Promise<void>;
 };
@@ -42,8 +42,9 @@ const decimal = (value: string) => value.replace(",", ".");
 export default function SaleFormModal({
 	title,
 	submitLabel,
-	catalogs: { clients, products },
+	catalogs: { products },
 	initial,
+	initialClient,
 	onClose,
 	onConfirm,
 }: Props) {
@@ -55,7 +56,10 @@ export default function SaleFormModal({
 		unitPrice: item ? String(item.unitPrice) : "",
 	});
 
-	const [clientId, setClientId] = useState(initial?.clientId ?? "");
+	const [selectedClient, setSelectedClient] = useState<ClientLookup | null>(
+		initialClient ?? null,
+	);
+	const [creatingClient, setCreatingClient] = useState(false);
 	const [saleDate, setSaleDate] = useState(
 		initial?.saleDate ? isoToDateInput(initial.saleDate) : todayDateInput(),
 	);
@@ -67,18 +71,18 @@ export default function SaleFormModal({
 
 	useEffect(() => {
 		const onKeyDown = (e: KeyboardEvent) => {
-			if (e.key === "Escape") onClose();
+			if (e.key === "Escape" && !creatingClient) onClose();
 		};
 		window.addEventListener("keydown", onKeyDown);
 		return () => window.removeEventListener("keydown", onKeyDown);
-	}, [onClose]);
+	}, [creatingClient, onClose]);
 
 	const updateRow = (key: number, changes: Partial<ItemRow>) =>
 		setRows((current) =>
 			current.map((r) => (r.key === key ? { ...r, ...changes } : r)),
 		);
 
-	const clientOptions = clients.filter((c) => c.active || c.id === clientId);
+	const clientId = selectedClient?.id ?? "";
 
 	const productOptions = (row: ItemRow) =>
 		products.filter(
@@ -161,26 +165,12 @@ export default function SaleFormModal({
 
 					<div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_13rem]">
 						<div>
-							<label htmlFor="sale-client" className={labelClass}>
-								Cliente
-							</label>
-							<select
+							<ClientPicker
 								id="sale-client"
-								// biome-ignore lint/a11y/noAutofocus: focus the first field when the modal opens
-								autoFocus
-								value={clientId}
-								onChange={(e) => setClientId(e.target.value)}
-								className={`${selectClass} ${clientId ? "text-slate-700" : "text-slate-500"}`}
-							>
-								<option value="" disabled>
-									Seleccione un cliente...
-								</option>
-								{clientOptions.map((c) => (
-									<option key={c.id} value={c.id}>
-										{formatClientName(c)}
-									</option>
-								))}
-							</select>
+								selectedClient={selectedClient}
+								onSelect={setSelectedClient}
+								onCreatingClientChange={setCreatingClient}
+							/>
 						</div>
 
 						<div>

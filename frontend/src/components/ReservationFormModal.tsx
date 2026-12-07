@@ -1,13 +1,13 @@
 import { useState } from "react";
 import type {
-	Client,
+	ClientLookup,
 	Product,
 	ReservationData,
 	ReservationDiscountType,
 } from "../lib/api";
+import ClientPicker from "./ClientPicker";
 
 type Props = {
-	clients: Client[];
 	products: Product[];
 	onClose: () => void;
 	onConfirm: (reservation: ReservationData) => Promise<void>;
@@ -77,9 +77,6 @@ const calculateLineTotal = (
 	return subtotal - discountValue;
 };
 
-const fullName = (client: Client): string =>
-	[client.name, client.lastName].filter(Boolean).join(" ") || client.phone;
-
 const labelClass = "mb-2 block text-sm font-semibold text-slate-900";
 
 const fieldClass =
@@ -89,16 +86,18 @@ const selectClass =
 	"w-full rounded-md border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100";
 
 export default function ReservationFormModal({
-	clients,
 	products,
 	onClose,
 	onConfirm,
 }: Props) {
-	const [clientId, setClientId] = useState("");
+	const [selectedClient, setSelectedClient] = useState<ClientLookup | null>(
+		null,
+	);
 	const [dueDate, setDueDate] = useState("");
 	const [items, setItems] = useState<ReservationLineInput[]>([emptyLine()]);
 	const [error, setError] = useState<string | null>(null);
 	const [isSubmitting, setIsSubmitting] = useState(false);
+	const clientId = selectedClient?.id ?? "";
 
 	const updateItem = (
 		index: number,
@@ -210,23 +209,11 @@ export default function ReservationFormModal({
 					</h3>
 					<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 						<div>
-							<label htmlFor="reservation-client" className={labelClass}>
-								Cliente
-							</label>
-							<select
+							<ClientPicker
 								id="reservation-client"
-								required
-								value={clientId}
-								onChange={(event) => setClientId(event.target.value)}
-								className={`${selectClass} ${clientId ? "text-slate-700" : "text-slate-500"}`}
-							>
-								<option value="">Seleccione un cliente...</option>
-								{clients.map((client) => (
-									<option key={client.id} value={client.id}>
-										{fullName(client)}
-									</option>
-								))}
-							</select>
+								selectedClient={selectedClient}
+								onSelect={setSelectedClient}
+							/>
 						</div>
 						<div>
 							<label htmlFor="reservation-due-date" className={labelClass}>
