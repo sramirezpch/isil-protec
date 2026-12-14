@@ -1,5 +1,24 @@
-export const API_URL =
-	import.meta.env.VITE_API_URL ?? "http://localhost:3000/api/v1";
+import { clearSession, getAuthToken } from "./auth-client";
+import { API_URL } from "./config";
+
+// Every API call needs the session token. A 401 means it expired or was
+// revoked, so drop it and send the user to the login page.
+async function apiFetch(
+	url: string,
+	init: RequestInit = {},
+): Promise<Response> {
+	const token = getAuthToken();
+	const headers = new Headers(init.headers);
+	if (token) headers.set("Authorization", `Bearer ${token}`);
+	const res = await fetch(url, { ...init, headers });
+	if (res.status === 401) {
+		clearSession();
+		const redirect = window.location.pathname + window.location.search;
+		window.location.assign(`/login?${new URLSearchParams({ redirect })}`);
+		throw new Error("Tu sesión expiró. Inicia sesión de nuevo.");
+	}
+	return res;
+}
 
 type ApiResponse<T> = {
 	success: boolean;
@@ -16,7 +35,7 @@ export type Formato = {
 };
 
 export async function getFormatos(): Promise<Formato[]> {
-	const res = await fetch(`${API_URL}/formato`);
+	const res = await apiFetch(`${API_URL}/formato`);
 	if (!res.ok) {
 		throw new Error(`Error al obtener formatos (${res.status})`);
 	}
@@ -36,7 +55,7 @@ async function sendJson(
 	data: unknown,
 	fallbackError: string,
 ): Promise<void> {
-	const res = await fetch(`${API_URL}${path}`, {
+	const res = await apiFetch(`${API_URL}${path}`, {
 		method,
 		...(data !== undefined && {
 			headers: { "Content-Type": "application/json" },
@@ -87,7 +106,7 @@ export type Brand = {
 };
 
 export async function getBrands(): Promise<Brand[]> {
-	const res = await fetch(`${API_URL}/brand`);
+	const res = await apiFetch(`${API_URL}/brand`);
 	if (!res.ok) {
 		throw new Error(`Error al obtener marcas (${res.status})`);
 	}
@@ -137,7 +156,7 @@ export type FranquiciaData = {
 };
 
 export async function getFranquicias(): Promise<Franquicia[]> {
-	const res = await fetch(`${API_URL}/franchise`);
+	const res = await apiFetch(`${API_URL}/franchise`);
 	if (!res.ok) {
 		throw new Error(`Error al obtener franquicias (${res.status})`);
 	}
@@ -191,7 +210,7 @@ export type LineaData = {
 };
 
 export async function getLineas(): Promise<Linea[]> {
-	const res = await fetch(`${API_URL}/linea`);
+	const res = await apiFetch(`${API_URL}/linea`);
 	if (!res.ok) {
 		throw new Error(`Error al obtener líneas (${res.status})`);
 	}
@@ -254,7 +273,7 @@ export type ProductData = {
 // The backend matches `query` against SKU or name (case-insensitive)
 export async function getProducts(query?: string): Promise<Product[]> {
 	const params = query ? `?${new URLSearchParams({ query })}` : "";
-	const res = await fetch(`${API_URL}/product${params}`);
+	const res = await apiFetch(`${API_URL}/product${params}`);
 	if (!res.ok) {
 		throw new Error(`Error al obtener figuras (${res.status})`);
 	}
@@ -314,7 +333,7 @@ export type SupplierData = {
 };
 
 export async function getSuppliers(): Promise<Supplier[]> {
-	const res = await fetch(`${API_URL}/supplier`);
+	const res = await apiFetch(`${API_URL}/supplier`);
 	if (!res.ok) {
 		throw new Error(`Error al obtener proveedores (${res.status})`);
 	}
@@ -377,7 +396,7 @@ export type ClientData = {
 // The backend matches `q` against phone, name or TikTok alias
 export async function getClients(query?: string): Promise<Client[]> {
 	const params = query ? `?${new URLSearchParams({ q: query })}` : "";
-	const res = await fetch(`${API_URL}/client${params}`);
+	const res = await apiFetch(`${API_URL}/client${params}`);
 	if (!res.ok) {
 		throw new Error(`Error al obtener clientes (${res.status})`);
 	}
@@ -483,7 +502,7 @@ export async function getPurchases(filters: PurchaseFilters = {}): Promise<{
 	if (filters.status) params.set("status", filters.status);
 	if (filters.page) params.set("page", String(filters.page));
 	const search = params.size > 0 ? `?${params}` : "";
-	const res = await fetch(`${API_URL}/purchase${search}`);
+	const res = await apiFetch(`${API_URL}/purchase${search}`);
 	if (!res.ok) {
 		throw new Error(`Error al obtener las compras (${res.status})`);
 	}
@@ -540,7 +559,7 @@ export function receivePurchase(
 }
 
 export async function getProduct(id: string): Promise<Product> {
-	const res = await fetch(`${API_URL}/product/${id}`);
+	const res = await apiFetch(`${API_URL}/product/${id}`);
 	if (!res.ok) {
 		const body: ApiResponse<{ message?: string }> | null = await res
 			.json()
@@ -559,7 +578,7 @@ export async function generateProductSku(
 	name: string,
 ): Promise<string> {
 	const params = new URLSearchParams({ franchiseId, lineaId, name });
-	const res = await fetch(`${API_URL}/product/generate-sku?${params}`);
+	const res = await apiFetch(`${API_URL}/product/generate-sku?${params}`);
 	if (!res.ok) {
 		const body: ApiResponse<{ message?: string }> | null = await res
 			.json()
@@ -577,7 +596,7 @@ export async function downloadProductLabel(
 	quantity: number,
 ): Promise<Blob> {
 	const params = new URLSearchParams({ quantity: String(quantity) });
-	const res = await fetch(`${API_URL}/product/${id}/label?${params}`);
+	const res = await apiFetch(`${API_URL}/product/${id}/label?${params}`);
 	if (!res.ok) {
 		const body: ApiResponse<{ message?: string }> | null = await res
 			.json()
@@ -702,7 +721,7 @@ export type ReservationData = {
 };
 
 export async function getReservations(): Promise<Reservation[]> {
-	const res = await fetch(`${API_URL}/reservation`);
+	const res = await apiFetch(`${API_URL}/reservation`);
 	if (!res.ok) {
 		const body: ApiResponse<{ message?: string }> | null = await res
 			.json()
@@ -727,7 +746,7 @@ export function createReservation(reservation: ReservationData): Promise<void> {
 export async function getReservationPayments(
 	id: string,
 ): Promise<ReservationPaymentHistory> {
-	const res = await fetch(`${API_URL}/reservation/${id}/payments`);
+	const res = await apiFetch(`${API_URL}/reservation/${id}/payments`);
 	if (!res.ok) {
 		const body: ApiResponse<{ message?: string }> | null = await res
 			.json()
@@ -744,7 +763,7 @@ export async function createReservationPayment(
 	id: string,
 	input: { amount: string; paymentMethod: ReservationPaymentMethod },
 ): Promise<ReservationPaymentRegistration> {
-	const res = await fetch(`${API_URL}/reservation/${id}/payments`, {
+	const res = await apiFetch(`${API_URL}/reservation/${id}/payments`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
@@ -765,7 +784,7 @@ export async function convertReservationToSale(
 	id: string,
 	input: { paymentMethod?: ReservationPaymentMethod },
 ): Promise<ReservationConversionResponse> {
-	const res = await fetch(`${API_URL}/reservation/${id}/convert-to-sale`, {
+	const res = await apiFetch(`${API_URL}/reservation/${id}/convert-to-sale`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
@@ -787,7 +806,7 @@ export async function cancelReservation(
 	id: string,
 	input: { motivo: string; confirmarConAbonos: boolean },
 ): Promise<Reservation> {
-	const res = await fetch(`${API_URL}/reservation/${id}/cancel`, {
+	const res = await apiFetch(`${API_URL}/reservation/${id}/cancel`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
@@ -866,7 +885,7 @@ export async function getSales(filters: SaleFilters = {}): Promise<{
 	if (filters.status) params.set("status", filters.status);
 	if (filters.page) params.set("page", String(filters.page));
 	const search = params.size > 0 ? `?${params}` : "";
-	const res = await fetch(`${API_URL}/sale${search}`);
+	const res = await apiFetch(`${API_URL}/sale${search}`);
 	if (!res.ok) {
 		throw new Error(`Error al obtener las ventas (${res.status})`);
 	}

@@ -10,7 +10,8 @@
     "check": "biome check --write src/",
     "db:generate": "dotenv -- drizzle-kit generate --config ./src/infrastructure/postgres/db/drizzle.config.ts",
     "db:migrate": "dotenv -- drizzle-kit migrate --config ./src/infrastructure/postgres/db/drizzle.config.ts",
-    "db:seed": "dotenv -- tsx src/infrastructure/postgres/db/seed-database.ts"
+    "db:seed": "dotenv -- tsx src/infrastructure/postgres/db/seed-database.ts",
+    "auth:create-user": "dotenv -- tsx src/infrastructure/auth/create-user.ts"
   },
   "keywords": [],
   "author": "",
@@ -25,6 +26,7 @@
   "type": "module",
   "dependencies": {
     "@types/uuid": "^11.0.0",
+    "better-auth": "^1.7.30",
     "bwip-js": "^4.11.4",
     "drizzle-orm": "^0.45.3",
     "express": "^5.2.1",
