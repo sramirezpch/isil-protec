@@ -20,6 +20,12 @@ export default function Sidebar() {
 			</Link>
 
 			<nav className="flex flex-col px-3 pb-6 pt-4">
+				<p className={groupClass}>General</p>
+				<Link to="/" className={itemClass}>
+					<span aria-hidden="true">📊</span>
+					Dashboard
+				</Link>
+
 				<p className={groupClass}>Inventario</p>
 				<Link to="/figura" className={itemClass}>
 					<span aria-hidden="true">📦</span>
