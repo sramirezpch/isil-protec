@@ -10,6 +10,7 @@ import {
 	getFormatos,
 	updateFormato,
 } from "../lib/api";
+import { useIsAdmin } from "../lib/permissions";
 
 export const Route = createFileRoute("/formato")({
 	loader: () => getFormatos(),
@@ -29,6 +30,7 @@ export const Route = createFileRoute("/formato")({
 });
 
 function RouteComponent() {
+	const isAdmin = useIsAdmin();
 	const formatos = Route.useLoaderData();
 	const router = useRouter();
 	const [query, setQuery] = useState("");
@@ -82,13 +84,15 @@ function RouteComponent() {
 				<h1 className="m-0 text-3xl font-bold text-slate-900">
 					Listado de Formatos
 				</h1>
-				<button
-					type="button"
-					onClick={() => setCreating(true)}
-					className="cursor-pointer rounded-md border-0 bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600"
-				>
-					+ Nuevo Formato
-				</button>
+				{isAdmin && (
+					<button
+						type="button"
+						onClick={() => setCreating(true)}
+						className="cursor-pointer rounded-md border-0 bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600"
+					>
+						+ Nuevo Formato
+					</button>
+				)}
 			</div>
 
 			<input

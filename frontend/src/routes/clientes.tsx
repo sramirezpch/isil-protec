@@ -11,6 +11,7 @@ import {
 	getClients,
 	updateClient,
 } from "../lib/api";
+import { useIsAdmin } from "../lib/permissions";
 
 type ClientesSearch = { q?: string };
 
@@ -62,6 +63,7 @@ function RouteComponent() {
 	const { q } = Route.useSearch();
 	const navigate = Route.useNavigate();
 	const router = useRouter();
+	const isAdmin = useIsAdmin();
 	const [query, setQuery] = useState(q ?? "");
 	const [estado, setEstado] = useState<EstadoFiltro>("");
 	const [creating, setCreating] = useState(false);
@@ -130,13 +132,15 @@ function RouteComponent() {
 				<h1 className="m-0 text-3xl font-bold text-slate-900">
 					Listado de Clientes
 				</h1>
-				<button
-					type="button"
-					onClick={() => setCreating(true)}
-					className="cursor-pointer rounded-md border-0 bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600"
-				>
-					+ Nuevo Cliente
-				</button>
+				{isAdmin && (
+					<button
+						type="button"
+						onClick={() => setCreating(true)}
+						className="cursor-pointer rounded-md border-0 bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600"
+					>
+						+ Nuevo Cliente
+					</button>
+				)}
 			</div>
 
 			<div className="mb-6 flex flex-col gap-3 sm:flex-row">
@@ -173,7 +177,9 @@ function RouteComponent() {
 							<th className="px-4 py-3.5 font-semibold">Alias TikTok</th>
 							<th className="px-4 py-3.5 font-semibold">Teléfono</th>
 							<th className="px-4 py-3.5 font-semibold">Estado</th>
-							<th className="w-48 px-4 py-3.5 font-semibold">Acciones</th>
+							{isAdmin && (
+								<th className="w-48 px-4 py-3.5 font-semibold">Acciones</th>
+							)}
 						</tr>
 					</thead>
 					<tbody>
@@ -206,32 +212,34 @@ function RouteComponent() {
 										</span>
 									)}
 								</td>
-								<td className="px-4 py-3.5">
-									<div className="flex items-center gap-5">
-										<button
-											type="button"
-											onClick={() => setEditing(client)}
-											className="cursor-pointer border-0 bg-transparent p-0 text-indigo-500 hover:text-indigo-700"
-										>
-											✏️ Editar
-										</button>
-										{client.active && (
+								{isAdmin && (
+									<td className="px-4 py-3.5">
+										<div className="flex items-center gap-5">
 											<button
 												type="button"
-												onClick={() => eliminarCliente(client)}
-												className="cursor-pointer border-0 bg-transparent p-0 text-red-500 hover:text-red-700"
+												onClick={() => setEditing(client)}
+												className="cursor-pointer border-0 bg-transparent p-0 text-indigo-500 hover:text-indigo-700"
 											>
-												🗑️ Eliminar
+												✏️ Editar
 											</button>
-										)}
-									</div>
-								</td>
+											{client.active && (
+												<button
+													type="button"
+													onClick={() => eliminarCliente(client)}
+													className="cursor-pointer border-0 bg-transparent p-0 text-red-500 hover:text-red-700"
+												>
+													🗑️ Eliminar
+												</button>
+											)}
+										</div>
+									</td>
+								)}
 							</tr>
 						))}
 						{filtered.length === 0 && (
 							<tr>
 								<td
-									colSpan={5}
+									colSpan={isAdmin ? 5 : 4}
 									className="px-4 py-8 text-center text-slate-500"
 								>
 									No se encontraron clientes.

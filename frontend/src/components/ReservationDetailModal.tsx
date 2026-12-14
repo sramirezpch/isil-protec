@@ -6,6 +6,7 @@ import {
 	type ReservationPaymentHistory,
 	type ReservationPaymentMethod,
 } from "../lib/api";
+import { useIsAdmin } from "../lib/permissions";
 import ReservationItemsTable from "./ReservationItemsTable";
 
 type Props = {
@@ -53,6 +54,8 @@ export default function ReservationDetailModal({
 	onUpdated,
 	onConvert,
 }: Props) {
+	// Vendedores see the reservation and its payments, but can't add or convert
+	const isAdmin = useIsAdmin();
 	const [summary, setSummary] = useState<ReservationPaymentHistory | null>(
 		null,
 	);
@@ -155,7 +158,7 @@ export default function ReservationDetailModal({
 						Detalle de reserva
 					</h2>
 					<div className="flex items-center gap-3">
-						{reservation.status === "VIGENTE" && (
+						{isAdmin && reservation.status === "VIGENTE" && (
 							<button
 								type="button"
 								onClick={() =>
@@ -340,61 +343,63 @@ export default function ReservationDetailModal({
 							</table>
 						</div>
 
-						<form onSubmit={handleSubmit} className="space-y-4">
-							<h3 className="m-0 text-sm font-semibold text-slate-800">
-								Registrar abono
-							</h3>
-							<p className="m-0 text-sm text-slate-600">
-								Saldo pendiente:{" "}
-								<span className="font-semibold">
-									S/ {summary.pendingBalance}
-								</span>
-							</p>
-							<div className="grid gap-3 sm:grid-cols-2">
-								<label className="block text-sm font-medium text-slate-700">
-									Monto
-									<input
-										required
-										type="number"
-										min="0.01"
-										step="0.01"
-										value={amount}
-										onChange={(event) => setAmount(event.target.value)}
+						{isAdmin && (
+							<form onSubmit={handleSubmit} className="space-y-4">
+								<h3 className="m-0 text-sm font-semibold text-slate-800">
+									Registrar abono
+								</h3>
+								<p className="m-0 text-sm text-slate-600">
+									Saldo pendiente:{" "}
+									<span className="font-semibold">
+										S/ {summary.pendingBalance}
+									</span>
+								</p>
+								<div className="grid gap-3 sm:grid-cols-2">
+									<label className="block text-sm font-medium text-slate-700">
+										Monto
+										<input
+											required
+											type="number"
+											min="0.01"
+											step="0.01"
+											value={amount}
+											onChange={(event) => setAmount(event.target.value)}
+											disabled={disabled}
+											className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+										/>
+									</label>
+									<label className="block text-sm font-medium text-slate-700">
+										Medio de pago
+										<select
+											value={paymentMethod}
+											onChange={(event) => {
+												const method = paymentMethods.find(
+													(item) => item.value === event.target.value,
+												);
+												if (method) setPaymentMethod(method.value);
+											}}
+											disabled={disabled}
+											className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+										>
+											{paymentMethods.map((method) => (
+												<option key={method.value} value={method.value}>
+													{method.label}
+												</option>
+											))}
+										</select>
+									</label>
+								</div>
+								<div className="flex justify-end">
+									<button
+										type="submit"
 										disabled={disabled}
-										className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-									/>
-								</label>
-								<label className="block text-sm font-medium text-slate-700">
-									Medio de pago
-									<select
-										value={paymentMethod}
-										onChange={(event) => {
-											const method = paymentMethods.find(
-												(item) => item.value === event.target.value,
-											);
-											if (method) setPaymentMethod(method.value);
-										}}
-										disabled={disabled}
-										className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+										className="cursor-pointer rounded-md border-0 bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
 									>
-										{paymentMethods.map((method) => (
-											<option key={method.value} value={method.value}>
-												{method.label}
-											</option>
-										))}
-									</select>
-								</label>
-							</div>
-							<div className="flex justify-end">
-								<button
-									type="submit"
-									disabled={disabled}
-									className="cursor-pointer rounded-md border-0 bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
-								>
-									{submitting ? "Registrando..." : "Registrar abono"}
-								</button>
-							</div>
-						</form>
+										{submitting ? "Registrando..." : "Registrar abono"}
+									</button>
+								</div>
+							</form>
+						)}
 					</>
 				)}
 			</section>

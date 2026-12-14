@@ -1,17 +1,24 @@
 import { createCredentialUser } from './credential-user';
+import { isRole } from './roles';
 
-// Usage: pnpm auth:create-user <email> <password> "<name>"
+const USAGE =
+  'Uso: pnpm auth:create-user <email> <password> <admin|vendedor> "<nombre>"';
+
 async function main(): Promise<number> {
-  const [email, password, ...nameParts] = process.argv.slice(2);
+  const [email, password, role, ...nameParts] = process.argv.slice(2);
   const name = nameParts.join(' ');
 
-  if (!email || !password || !name.trim()) {
-    console.error('Uso: pnpm auth:create-user <email> <password> "<nombre>"');
+  if (!email || !password || !role || !name.trim()) {
+    console.error(USAGE);
+    return 1;
+  }
+  if (!isRole(role)) {
+    console.error(`Rol inválido: ${role}\n${USAGE}`);
     return 1;
   }
 
-  const user = await createCredentialUser({ email, password, name });
-  console.log(`Usuario creado: ${user.email} (${user.id})`);
+  const user = await createCredentialUser({ email, password, name, role });
+  console.log(`Usuario creado: ${user.email} (${role})`);
   return 0;
 }
 

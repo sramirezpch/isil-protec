@@ -134,6 +134,13 @@
       "when": 1797225568155,
       "tag": "0018_mighty_lady_ursula",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797237702469,
+      "tag": "0019_glossy_boom_boom",
+      "breakpoints": true
     }
   ]
 }

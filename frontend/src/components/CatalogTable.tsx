@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useIsAdmin } from "../lib/permissions";
 
 type CatalogItem = {
 	id: string;
@@ -27,6 +28,8 @@ export default function CatalogTable<T extends CatalogItem>({
 	onEdit,
 	onDelete,
 }: Props<T>) {
+	// Vendedores only view the catalogs, so the actions column goes away
+	const isAdmin = useIsAdmin();
 	return (
 		<div className="overflow-x-auto rounded-md border border-slate-200 bg-white shadow-sm">
 			<table className="w-full border-collapse text-left">
@@ -40,7 +43,9 @@ export default function CatalogTable<T extends CatalogItem>({
 							</th>
 						))}
 						<th className="px-4 py-3.5 font-semibold">Estado</th>
-						<th className="w-48 px-4 py-3.5 font-semibold">Acciones</th>
+						{isAdmin && (
+							<th className="w-48 px-4 py-3.5 font-semibold">Acciones</th>
+						)}
 					</tr>
 				</thead>
 				<tbody>
@@ -69,30 +74,32 @@ export default function CatalogTable<T extends CatalogItem>({
 									</span>
 								)}
 							</td>
-							<td className="px-4 py-3.5">
-								<div className="flex items-center gap-5">
-									<button
-										type="button"
-										onClick={() => onEdit?.(item)}
-										className="cursor-pointer border-0 bg-transparent p-0 text-indigo-500 hover:text-indigo-700"
-									>
-										✏️ Editar
-									</button>
-									<button
-										type="button"
-										onClick={() => onDelete?.(item)}
-										className="cursor-pointer border-0 bg-transparent p-0 text-red-500 hover:text-red-700"
-									>
-										🗑️ Eliminar
-									</button>
-								</div>
-							</td>
+							{isAdmin && (
+								<td className="px-4 py-3.5">
+									<div className="flex items-center gap-5">
+										<button
+											type="button"
+											onClick={() => onEdit?.(item)}
+											className="cursor-pointer border-0 bg-transparent p-0 text-indigo-500 hover:text-indigo-700"
+										>
+											✏️ Editar
+										</button>
+										<button
+											type="button"
+											onClick={() => onDelete?.(item)}
+											className="cursor-pointer border-0 bg-transparent p-0 text-red-500 hover:text-red-700"
+										>
+											🗑️ Eliminar
+										</button>
+									</div>
+								</td>
+							)}
 						</tr>
 					))}
 					{items.length === 0 && (
 						<tr>
 							<td
-								colSpan={4 + extraColumns.length}
+								colSpan={(isAdmin ? 4 : 3) + extraColumns.length}
 								className="px-4 py-8 text-center text-slate-500"
 							>
 								{emptyMessage}

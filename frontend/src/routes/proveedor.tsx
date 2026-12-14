@@ -9,6 +9,7 @@ import {
 	type SupplierData,
 	updateSupplier,
 } from "../lib/api";
+import { useIsAdmin } from "../lib/permissions";
 
 export const Route = createFileRoute("/proveedor")({
 	loader: () => getSuppliers(),
@@ -28,6 +29,7 @@ export const Route = createFileRoute("/proveedor")({
 });
 
 function RouteComponent() {
+	const isAdmin = useIsAdmin();
 	const suppliers = Route.useLoaderData();
 	const router = useRouter();
 	const [query, setQuery] = useState("");
@@ -76,13 +78,15 @@ function RouteComponent() {
 				<h1 className="m-0 text-3xl font-bold text-slate-900">
 					Listado de Proveedores
 				</h1>
-				<button
-					type="button"
-					onClick={() => setCreating(true)}
-					className="cursor-pointer rounded-md border-0 bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600"
-				>
-					+ Nuevo Proveedor
-				</button>
+				{isAdmin && (
+					<button
+						type="button"
+						onClick={() => setCreating(true)}
+						className="cursor-pointer rounded-md border-0 bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600"
+					>
+						+ Nuevo Proveedor
+					</button>
+				)}
 			</div>
 
 			<input
@@ -111,14 +115,14 @@ function RouteComponent() {
 							<th className="px-4 py-3">Contacto</th>
 							<th className="px-4 py-3">Teléfono / Email</th>
 							<th className="px-4 py-3">Estado</th>
-							<th className="px-4 py-3 text-right">Acciones</th>
+							{isAdmin && <th className="px-4 py-3 text-right">Acciones</th>}
 						</tr>
 					</thead>
 					<tbody className="divide-y divide-slate-200">
 						{filtered.length === 0 ? (
 							<tr>
 								<td
-									colSpan={8}
+									colSpan={isAdmin ? 8 : 7}
 									className="px-4 py-6 text-center text-slate-500"
 								>
 									No se encontraron proveedores.
@@ -151,22 +155,24 @@ function RouteComponent() {
 											{s.active ? "Activo" : "Inactivo"}
 										</span>
 									</td>
-									<td className="px-4 py-3 text-right space-x-2">
-										<button
-											type="button"
-											onClick={() => setEditing(s)}
-											className="cursor-pointer text-indigo-600 hover:text-indigo-900 font-semibold text-xs"
-										>
-											Editar
-										</button>
-										<button
-											type="button"
-											onClick={() => eliminarProveedor(s)}
-											className="cursor-pointer text-red-600 hover:text-red-900 font-semibold text-xs"
-										>
-											Eliminar
-										</button>
-									</td>
+									{isAdmin && (
+										<td className="px-4 py-3 text-right space-x-2">
+											<button
+												type="button"
+												onClick={() => setEditing(s)}
+												className="cursor-pointer text-indigo-600 hover:text-indigo-900 font-semibold text-xs"
+											>
+												Editar
+											</button>
+											<button
+												type="button"
+												onClick={() => eliminarProveedor(s)}
+												className="cursor-pointer text-red-600 hover:text-red-900 font-semibold text-xs"
+											>
+												Eliminar
+											</button>
+										</td>
+									)}
 								</tr>
 							))
 						)}

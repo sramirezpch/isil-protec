@@ -1,9 +1,11 @@
 import { auth } from './auth';
+import { isRole, type Role } from './roles';
 
 export type CredentialUserInput = {
   email: string;
   password: string;
   name: string;
+  role: Role;
 };
 
 // Public sign-up is disabled, so scripts create accounts directly. This uses the
@@ -18,6 +20,9 @@ export async function createCredentialUser(input: CredentialUserInput) {
   if (!email || !name) {
     throw new Error('El email y el nombre son obligatorios');
   }
+  if (!isRole(input.role)) {
+    throw new Error(`Rol inválido: ${input.role} (usa admin o vendedor)`);
+  }
   if (input.password.length < minPasswordLength) {
     throw new Error(
       `La contraseña debe tener al menos ${minPasswordLength} caracteres`,
@@ -28,7 +33,7 @@ export async function createCredentialUser(input: CredentialUserInput) {
   }
 
   const user = await ctx.internalAdapter.createUser(
-    { email, name, emailVerified: true },
+    { email, name, emailVerified: true, role: input.role },
     { method: 'admin' },
   );
   await ctx.internalAdapter.linkAccount({

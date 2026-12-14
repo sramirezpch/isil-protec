@@ -1,3 +1,4 @@
+import { inferAdditionalFields } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 import { API_URL } from "./config";
 
@@ -27,6 +28,12 @@ function setAuthToken(token: string | null) {
 export const authClient = createAuthClient({
 	// Better Auth lives at <API origin>/api/auth
 	baseURL: new URL(API_URL).origin,
+	// Mirrors the backend's user.additionalFields so session.user.role is typed
+	plugins: [
+		inferAdditionalFields({
+			user: { role: { type: "string", required: true, input: false } },
+		}),
+	],
 	fetchOptions: {
 		auth: { type: "Bearer", token: () => getAuthToken() ?? undefined },
 		onSuccess: (ctx) => {
