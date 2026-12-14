@@ -36,7 +36,10 @@ import { PurchaseController } from './presentation/controllers/purchase/purchase
 import { ReservationController } from './presentation/controllers/reservation/reservation.controller';
 import { SaleController } from './presentation/controllers/sale/sale.controller';
 import { SupplierController } from './presentation/controllers/supplier/supplier.controller';
-import { requireAuth } from './presentation/middlewares/require-auth.middleware';
+import {
+  requireAdminForWrites,
+  requireAuth,
+} from './presentation/middlewares/require-auth.middleware';
 import { BrandRouter } from './presentation/routes/brand.routes';
 import { ClientRouter } from './presentation/routes/client.routes';
 import { FormatoRouter } from './presentation/routes/formato.routes';
@@ -136,8 +139,8 @@ const reservationService = new ReservationService(
 const reservationController = new ReservationController(reservationService);
 const reservationRouter = new ReservationRouter(reservationController);
 
-// Every business endpoint requires a signed-in user
-app.use('/api/v1', requireAuth);
+// Every business endpoint requires a signed-in user; only admins can modify data
+app.use('/api/v1', requireAuth, requireAdminForWrites);
 app.use('/api/v1/formato', formatoRouter.router);
 app.use('/api/v1/brand', brandRouter.router);
 app.use('/api/v1/franchise', franchiseRouter.router);

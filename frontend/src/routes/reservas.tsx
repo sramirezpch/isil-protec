@@ -16,6 +16,7 @@ import {
 	type ReservationData,
 	type ReservationPaymentMethod,
 } from "../lib/api";
+import { useIsAdmin } from "../lib/permissions";
 
 export const Route = createFileRoute("/reservas")({
 	loader: async () => {
@@ -67,6 +68,7 @@ const filterFieldClass =
 function RouteComponent() {
 	const { reservations, clients, products } = Route.useLoaderData();
 	const router = useRouter();
+	const isAdmin = useIsAdmin();
 	const [creating, setCreating] = useState(false);
 	const [searchQuery, setSearchQuery] = useState("");
 	const [statusFilter, setStatusFilter] = useState<ReservationStatusFilter>("");
@@ -181,16 +183,18 @@ function RouteComponent() {
 						Las figuras sin stock suficiente se registran como preventa.
 					</p>
 				</div>
-				<button
-					type="button"
-					onClick={() => {
-						setRefreshError(null);
-						setCreating(true);
-					}}
-					className="cursor-pointer rounded-md border-0 bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600"
-				>
-					+ Nueva reserva
-				</button>
+				{isAdmin && (
+					<button
+						type="button"
+						onClick={() => {
+							setRefreshError(null);
+							setCreating(true);
+						}}
+						className="cursor-pointer rounded-md border-0 bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600"
+					>
+						+ Nueva reserva
+					</button>
+				)}
 			</div>
 
 			{refreshError && (
@@ -428,7 +432,7 @@ function RouteComponent() {
 											>
 												Detalle y abonos
 											</button>
-											{reservation.status === "VIGENTE" && (
+											{isAdmin && reservation.status === "VIGENTE" && (
 												<>
 													<button
 														type="button"

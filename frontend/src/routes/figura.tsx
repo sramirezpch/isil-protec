@@ -15,6 +15,7 @@ import {
 	type ProductData,
 	updateProduct,
 } from "../lib/api";
+import { useIsAdmin } from "../lib/permissions";
 
 type FiguraSearch = { q?: string };
 
@@ -82,6 +83,7 @@ function RouteComponent() {
 	const { q } = Route.useSearch();
 	const navigate = Route.useNavigate();
 	const router = useRouter();
+	const isAdmin = useIsAdmin();
 	const [query, setQuery] = useState(q ?? "");
 	const [franquiciaId, setFranquiciaId] = useState("");
 	const [estado, setEstado] = useState<EstadoFiltro>("");
@@ -158,13 +160,15 @@ function RouteComponent() {
 				<h1 className="m-0 text-3xl font-bold text-slate-900">
 					Inventario de Figuras
 				</h1>
-				<button
-					type="button"
-					onClick={() => setIsCreating(true)}
-					className="cursor-pointer rounded-md border-0 bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600"
-				>
-					+ Nueva Figura
-				</button>
+				{isAdmin && (
+					<button
+						type="button"
+						onClick={() => setIsCreating(true)}
+						className="cursor-pointer rounded-md border-0 bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600"
+					>
+						+ Nueva Figura
+					</button>
+				)}
 			</div>
 
 			<div className="mb-6 flex flex-col gap-3 sm:flex-row">
@@ -267,35 +271,43 @@ function RouteComponent() {
 										>
 											👁️ Detalle
 										</button>
-										<button
-											type="button"
-											onClick={() => setStockMovement({ product, type: "IN" })}
-											className="cursor-pointer border-0 bg-transparent p-0 text-emerald-600 hover:text-emerald-800"
-										>
-											➕ Entrada
-										</button>
-										<button
-											type="button"
-											onClick={() => setStockMovement({ product, type: "OUT" })}
-											className="cursor-pointer border-0 bg-transparent p-0 text-amber-600 hover:text-amber-800"
-										>
-											➖ Salida
-										</button>
-										<button
-											type="button"
-											onClick={() => setEditing(product)}
-											className="cursor-pointer border-0 bg-transparent p-0 text-indigo-500 hover:text-indigo-700"
-										>
-											✏️ Editar
-										</button>
-										{product.active && (
-											<button
-												type="button"
-												onClick={() => archivarFigura(product)}
-												className="cursor-pointer border-0 bg-transparent p-0 text-red-500 hover:text-red-700"
-											>
-												📦 Archivar
-											</button>
+										{isAdmin && (
+											<>
+												<button
+													type="button"
+													onClick={() =>
+														setStockMovement({ product, type: "IN" })
+													}
+													className="cursor-pointer border-0 bg-transparent p-0 text-emerald-600 hover:text-emerald-800"
+												>
+													➕ Entrada
+												</button>
+												<button
+													type="button"
+													onClick={() =>
+														setStockMovement({ product, type: "OUT" })
+													}
+													className="cursor-pointer border-0 bg-transparent p-0 text-amber-600 hover:text-amber-800"
+												>
+													➖ Salida
+												</button>
+												<button
+													type="button"
+													onClick={() => setEditing(product)}
+													className="cursor-pointer border-0 bg-transparent p-0 text-indigo-500 hover:text-indigo-700"
+												>
+													✏️ Editar
+												</button>
+												{product.active && (
+													<button
+														type="button"
+														onClick={() => archivarFigura(product)}
+														className="cursor-pointer border-0 bg-transparent p-0 text-red-500 hover:text-red-700"
+													>
+														📦 Archivar
+													</button>
+												)}
+											</>
 										)}
 									</div>
 								</td>

@@ -14,6 +14,7 @@ import {
 	updateSale,
 	updateSaleStatus,
 } from "../lib/api";
+import { useIsAdmin } from "../lib/permissions";
 import { formatDate, formatMoney } from "../lib/purchase";
 import {
 	formatClientName,
@@ -91,6 +92,7 @@ function RouteComponent() {
 	const { q, status, page = 1 } = Route.useSearch();
 	const navigate = Route.useNavigate();
 	const router = useRouter();
+	const isAdmin = useIsAdmin();
 	const [query, setQuery] = useState(q ?? "");
 	const [creating, setCreating] = useState(false);
 	const [editing, setEditing] = useState<Sale | null>(null);
@@ -170,13 +172,15 @@ function RouteComponent() {
 				<h1 className="m-0 text-3xl font-bold text-slate-900">
 					Registro de Ventas
 				</h1>
-				<button
-					type="button"
-					onClick={() => setCreating(true)}
-					className="cursor-pointer rounded-md border-0 bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600"
-				>
-					+ Nueva Venta
-				</button>
+				{isAdmin && (
+					<button
+						type="button"
+						onClick={() => setCreating(true)}
+						className="cursor-pointer rounded-md border-0 bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600"
+					>
+						+ Nueva Venta
+					</button>
+				)}
 			</div>
 
 			<div className="mb-6 flex flex-col gap-3 sm:flex-row">
@@ -260,7 +264,7 @@ function RouteComponent() {
 								</td>
 								<td className="px-4 py-3.5">
 									<div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-										{sale.status === "PENDING_PAYMENT" && (
+										{isAdmin && sale.status === "PENDING_PAYMENT" && (
 											<>
 												<button
 													type="button"
@@ -292,7 +296,7 @@ function RouteComponent() {
 											</>
 										)}
 
-										{sale.status === "PENDING_DELIVERY" && (
+										{isAdmin && sale.status === "PENDING_DELIVERY" && (
 											<button
 												type="button"
 												onClick={() =>

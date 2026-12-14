@@ -15,6 +15,7 @@ import {
 	receivePurchase,
 	updatePurchase,
 } from "../lib/api";
+import { useIsAdmin } from "../lib/permissions";
 import {
 	formatDate,
 	formatMoney,
@@ -102,6 +103,7 @@ function RouteComponent() {
 	const { q, status, page = 1 } = Route.useSearch();
 	const navigate = Route.useNavigate();
 	const router = useRouter();
+	const isAdmin = useIsAdmin();
 	const [query, setQuery] = useState(q ?? "");
 	const [creating, setCreating] = useState(false);
 	const [editing, setEditing] = useState<Purchase | null>(null);
@@ -174,13 +176,15 @@ function RouteComponent() {
 				<h1 className="m-0 text-3xl font-bold text-slate-900">
 					Registro de Compras
 				</h1>
-				<button
-					type="button"
-					onClick={() => setCreating(true)}
-					className="cursor-pointer rounded-md border-0 bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600"
-				>
-					+ Nueva Compra
-				</button>
+				{isAdmin && (
+					<button
+						type="button"
+						onClick={() => setCreating(true)}
+						className="cursor-pointer rounded-md border-0 bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600"
+					>
+						+ Nueva Compra
+					</button>
+				)}
 			</div>
 
 			<div className="mb-6 flex flex-col gap-3 sm:flex-row">
@@ -273,8 +277,8 @@ function RouteComponent() {
 									</span>
 								</td>
 								<td className="px-4 py-3.5">
-									{/* Only pending purchases can still change */}
-									{purchase.status === "PENDING" ? (
+									{/* Only pending purchases can still change, and only admins change them */}
+									{purchase.status === "PENDING" && isAdmin ? (
 										<div className="flex flex-wrap items-center gap-x-5 gap-y-2">
 											<button
 												type="button"
