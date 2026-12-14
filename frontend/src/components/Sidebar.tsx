@@ -1,4 +1,5 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouteContext, useRouter } from "@tanstack/react-router";
+import { signOut } from "../lib/auth-client";
 
 const itemClass =
 	"flex items-center gap-2 rounded-md px-2.5 py-2 text-[13px] text-slate-300 no-underline transition hover:bg-white/5 hover:text-white data-[status=active]:bg-indigo-500 data-[status=active]:font-semibold data-[status=active]:text-white data-[status=active]:shadow-[0_4px_14px_rgba(99,102,241,0.35)]";
@@ -7,6 +8,15 @@ const groupClass =
 	"m-0 px-2.5 pb-2 pt-3 text-[9px] font-bold uppercase tracking-wide text-slate-500";
 
 export default function Sidebar() {
+	const { user } = useRouteContext({ from: "__root__" });
+	const router = useRouter();
+
+	const cerrarSesion = async () => {
+		await signOut();
+		// Re-runs the root guard, which sends us to /login
+		await router.invalidate();
+	};
+
 	return (
 		<aside className="sticky top-0 hidden h-screen w-50 shrink-0 flex-col overflow-y-auto bg-[#111827] md:flex">
 			<Link
@@ -68,6 +78,24 @@ export default function Sidebar() {
 					Proveedores
 				</Link>
 			</nav>
+
+			{user && (
+				<div className="mt-auto border-t border-white/10 px-4.5 py-4">
+					<p className="m-0 truncate text-[13px] font-semibold text-white">
+						{user.name}
+					</p>
+					<p className="m-0 mb-2.5 truncate text-[11px] text-slate-400">
+						{user.email}
+					</p>
+					<button
+						type="button"
+						onClick={cerrarSesion}
+						className="cursor-pointer border-0 bg-transparent p-0 text-[13px] text-slate-300 transition hover:text-white"
+					>
+						Cerrar sesión
+					</button>
+				</div>
+			)}
 		</aside>
 	);
 }

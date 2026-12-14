@@ -1,3 +1,4 @@
+import { toNodeHandler } from 'better-auth/node';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
@@ -11,6 +12,7 @@ import { PurchaseService } from './application/services/purchase.service';
 import { ReservationService } from './application/services/reservation.service';
 import { SaleService } from './application/services/sale.service';
 import { SupplierService } from './application/services/supplier.service';
+import { auth } from './infrastructure/auth/auth';
 import { env } from './infrastructure/config/environment';
 import { LookupTaxTaxIdValidator } from './infrastructure/external/lookuptax/lookuptax-tax-id.validator';
 import { SkipTaxIdValidator } from './infrastructure/external/skip-tax-id.validator';
@@ -34,6 +36,7 @@ import { PurchaseController } from './presentation/controllers/purchase/purchase
 import { ReservationController } from './presentation/controllers/reservation/reservation.controller';
 import { SaleController } from './presentation/controllers/sale/sale.controller';
 import { SupplierController } from './presentation/controllers/supplier/supplier.controller';
+import { requireAuth } from './presentation/middlewares/require-auth.middleware';
 import { BrandRouter } from './presentation/routes/brand.routes';
 import { ClientRouter } from './presentation/routes/client.routes';
 import { FormatoRouter } from './presentation/routes/formato.routes';
@@ -48,7 +51,16 @@ import { SupplierRouter } from './presentation/routes/supplier.routes';
 const app = express();
 
 app.use(helmet());
-app.use(cors());
+app.use(
+  cors({
+    origin: env.frontendUrls,
+    credentials: true,
+    // Lets the frontend read the session token after signing in (bearer plugin)
+    exposedHeaders: ['set-auth-token'],
+  }),
+);
+// Better Auth parses its own request body, so it must be mounted before express.json()
+app.all('/api/auth/*splat', toNodeHandler(auth));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -124,6 +136,8 @@ const reservationService = new ReservationService(
 const reservationController = new ReservationController(reservationService);
 const reservationRouter = new ReservationRouter(reservationController);
 
+// Every business endpoint requires a signed-in user
+app.use('/api/v1', requireAuth);
 app.use('/api/v1/formato', formatoRouter.router);
 app.use('/api/v1/brand', brandRouter.router);
 app.use('/api/v1/franchise', franchiseRouter.router);

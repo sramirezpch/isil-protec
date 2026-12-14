@@ -1,7 +1,15 @@
 import { TanStackDevtools } from "@tanstack/react-devtools";
-import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
+import {
+	createRootRoute,
+	HeadContent,
+	Outlet,
+	redirect,
+	Scripts,
+	useRouterState,
+} from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import Sidebar from "../components/Sidebar";
+import { getSession } from "../lib/auth-client";
 
 import appCss from "../styles.css?url";
 
@@ -28,8 +36,34 @@ export const Route = createRootRoute({
 			},
 		],
 	}),
+	// SSR is off (src/start.ts), so this runs in the browser, where the token lives
+	beforeLoad: async ({ location }) => {
+		if (location.pathname === "/login") return { user: null };
+		const session = await getSession();
+		if (!session) {
+			throw redirect({ to: "/login", search: { redirect: location.href } });
+		}
+		return { user: session.user };
+	},
 	shellComponent: RootDocument,
+	component: RootLayout,
 });
+
+// The login page is shown on its own, without the sidebar
+function RootLayout() {
+	const isLogin = useRouterState({
+		select: (s) => s.location.pathname === "/login",
+	});
+	if (isLogin) return <Outlet />;
+	return (
+		<div className="flex min-h-screen">
+			<Sidebar />
+			<div className="min-w-0 flex-1">
+				<Outlet />
+			</div>
+		</div>
+	);
+}
 
 function RootDocument({ children }: { children: React.ReactNode }) {
 	return (
@@ -39,10 +73,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<HeadContent />
 			</head>
 			<body className="m-0 overflow-x-hidden bg-slate-50 font-sans text-slate-900 antialiased[overflow-wrap:anywhere] selection:bg-[rgba(79,184,178,0.24)]">
-				<div className="flex min-h-screen">
-					<Sidebar />
-					<div className="min-w-0 flex-1">{children}</div>
-				</div>
+				{children}
 				<TanStackDevtools
 					config={{
 						position: "bottom-right",

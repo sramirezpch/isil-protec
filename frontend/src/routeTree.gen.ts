@@ -17,6 +17,7 @@ import { Route as FiguraRouteImport } from './routes/figura'
 import { Route as FormatoRouteImport } from './routes/formato'
 import { Route as FranquiciaRouteImport } from './routes/franquicia'
 import { Route as LineaRouteImport } from './routes/linea'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as ProveedorRouteImport } from './routes/proveedor'
 import { Route as ReservasRouteImport } from './routes/reservas'
 import { Route as VentasRouteImport } from './routes/ventas'
@@ -62,6 +63,11 @@ const LineaRoute = LineaRouteImport.update({
   path: '/linea',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProveedorRoute = ProveedorRouteImport.update({
   id: '/proveedor',
   path: '/proveedor',
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/formato': typeof FormatoRoute
   '/franquicia': typeof FranquiciaRoute
   '/linea': typeof LineaRoute
+  '/login': typeof LoginRoute
   '/proveedor': typeof ProveedorRoute
   '/reservas': typeof ReservasRoute
   '/ventas': typeof VentasRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/formato': typeof FormatoRoute
   '/franquicia': typeof FranquiciaRoute
   '/linea': typeof LineaRoute
+  '/login': typeof LoginRoute
   '/proveedor': typeof ProveedorRoute
   '/reservas': typeof ReservasRoute
   '/ventas': typeof VentasRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/formato': typeof FormatoRoute
   '/franquicia': typeof FranquiciaRoute
   '/linea': typeof LineaRoute
+  '/login': typeof LoginRoute
   '/proveedor': typeof ProveedorRoute
   '/reservas': typeof ReservasRoute
   '/ventas': typeof VentasRoute
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/formato'
     | '/franquicia'
     | '/linea'
+    | '/login'
     | '/proveedor'
     | '/reservas'
     | '/ventas'
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/formato'
     | '/franquicia'
     | '/linea'
+    | '/login'
     | '/proveedor'
     | '/reservas'
     | '/ventas'
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/formato'
     | '/franquicia'
     | '/linea'
+    | '/login'
     | '/proveedor'
     | '/reservas'
     | '/ventas'
@@ -180,6 +192,7 @@ export interface RootRouteChildren {
   FormatoRoute: typeof FormatoRoute
   FranquiciaRoute: typeof FranquiciaRoute
   LineaRoute: typeof LineaRoute
+  LoginRoute: typeof LoginRoute
   ProveedorRoute: typeof ProveedorRoute
   ReservasRoute: typeof ReservasRoute
   VentasRoute: typeof VentasRoute
@@ -244,6 +257,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LineaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/proveedor': {
       id: '/proveedor'
       path: '/proveedor'
@@ -284,6 +304,7 @@ const rootRouteChildren: RootRouteChildren = {
   FormatoRoute: FormatoRoute,
   FranquiciaRoute: FranquiciaRoute,
   LineaRoute: LineaRoute,
+  LoginRoute: LoginRoute,
   ProveedorRoute: ProveedorRoute,
   ReservasRoute: ReservasRoute,
   VentasRoute: VentasRoute,
@@ -294,10 +315,11 @@ export const routeTree = rootRouteImport
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }
