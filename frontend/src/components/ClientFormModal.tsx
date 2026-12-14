@@ -8,6 +8,7 @@ type Props = {
 	title: string;
 	submitLabel: string;
 	initial?: ClientFormData;
+	showStatus?: boolean;
 	onClose: () => void;
 	onConfirm: (data: ClientFormData) => Promise<void>;
 };
@@ -29,6 +30,7 @@ export default function ClientFormModal({
 	title,
 	submitLabel,
 	initial,
+	showStatus = true,
 	onClose,
 	onConfirm,
 }: Props) {
@@ -156,18 +158,22 @@ export default function ClientFormModal({
 						/>
 					</div>
 
-					<label htmlFor="client-estado" className={labelClass}>
-						Estado
-					</label>
-					<select
-						id="client-estado"
-						value={active ? "activo" : "inactivo"}
-						onChange={(e) => setActive(e.target.value === "activo")}
-						className={`${selectClass} text-slate-700`}
-					>
-						<option value="activo">Activo</option>
-						<option value="inactivo">Inactivo</option>
-					</select>
+					{showStatus && (
+						<>
+							<label htmlFor="client-estado" className={labelClass}>
+								Estado
+							</label>
+							<select
+								id="client-estado"
+								value={active ? "activo" : "inactivo"}
+								onChange={(e) => setActive(e.target.value === "activo")}
+								className={`${selectClass} text-slate-700`}
+							>
+								<option value="activo">Activo</option>
+								<option value="inactivo">Inactivo</option>
+							</select>
+						</>
+					)}
 				</section>
 
 				{error && (

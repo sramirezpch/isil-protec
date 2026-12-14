@@ -8,7 +8,6 @@ import {
 	cancelReservation,
 	convertReservationToSale,
 	createReservation,
-	getClients,
 	getProducts,
 	getReservations,
 	type Reservation,
@@ -20,12 +19,11 @@ import { useIsAdmin } from "../lib/permissions";
 
 export const Route = createFileRoute("/reservas")({
 	loader: async () => {
-		const [reservations, clients, products] = await Promise.all([
+		const [reservations, products] = await Promise.all([
 			getReservations(),
-			getClients(),
 			getProducts(),
 		]);
-		return { reservations, clients, products };
+		return { reservations, products };
 	},
 	component: RouteComponent,
 	pendingComponent: () => (
@@ -66,7 +64,7 @@ const filterFieldClass =
 	"w-full rounded-md border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm text-slate-700 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100";
 
 function RouteComponent() {
-	const { reservations, clients, products } = Route.useLoaderData();
+	const { reservations, products } = Route.useLoaderData();
 	const router = useRouter();
 	const isAdmin = useIsAdmin();
 	const [creating, setCreating] = useState(false);
@@ -487,7 +485,6 @@ function RouteComponent() {
 
 			{creating && (
 				<ReservationFormModal
-					clients={clients.filter((client) => client.active)}
 					products={products.filter((product) => product.active)}
 					onClose={() => setCreating(false)}
 					onConfirm={handleCreate}

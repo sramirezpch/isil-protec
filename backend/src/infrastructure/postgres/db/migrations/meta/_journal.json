@@ -141,6 +141,13 @@
       "when": 1797237702469,
       "tag": "0019_glossy_boom_boom",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797268648488,
+      "tag": "0020_rapid_strong_guy",
+      "breakpoints": true
     }
   ]
 }
