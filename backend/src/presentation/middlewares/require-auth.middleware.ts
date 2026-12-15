@@ -5,6 +5,10 @@ import { toResponseDto } from '../../utils';
 
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
+// Writes the vendedor may do besides reading: register clients and sales.
+// Paths are relative to /api/v1, where this middleware is mounted.
+const VENDEDOR_CREATE_PATHS = new Set(['/client', '/sale']);
+
 // Rejects requests without a valid session (Authorization: Bearer <token> or
 // the session cookie) and exposes the session to the handlers that follow.
 export const requireAuth = async (
@@ -27,16 +31,26 @@ export const requireAuth = async (
   }
 };
 
-// Roles sheet: the vendedor can see every module but not create, edit or
-// delete anything. Every write endpoint uses POST/PATCH/DELETE, so the HTTP
-// method is enough to tell reads from writes. Must run after requireAuth.
+function isVendedorCreate(req: Request): boolean {
+  const path = req.path.replace(/\/+$/, '');
+  return req.method === 'POST' && VENDEDOR_CREATE_PATHS.has(path);
+}
+
+// The vendedor can see every module and create clients and sales, but can't
+// edit, delete or create anything else. Every write endpoint uses
+// POST/PATCH/DELETE, so the method and path are enough. Must run after
+// requireAuth.
 export const requireAdminForWrites = (
   req: Request,
   res: Response,
   next: NextFunction,
 ) => {
   const role = res.locals.session?.user.role;
-  if (READ_METHODS.has(req.method) || role === 'admin') {
+  if (
+    READ_METHODS.has(req.method) ||
+    role === 'admin' ||
+    (role === 'vendedor' && isVendedorCreate(req))
+  ) {
     next();
     return;
   }

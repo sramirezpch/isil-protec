@@ -13,7 +13,7 @@ import {
 	updateSale,
 	updateSaleStatus,
 } from "../lib/api";
-import { useIsAdmin } from "../lib/permissions";
+import { useCanSell, useIsAdmin } from "../lib/permissions";
 import { formatDate, formatMoney } from "../lib/purchase";
 import {
 	formatClientName,
@@ -91,6 +91,7 @@ function RouteComponent() {
 	const navigate = Route.useNavigate();
 	const router = useRouter();
 	const isAdmin = useIsAdmin();
+	const canSell = useCanSell();
 	const [query, setQuery] = useState(q ?? "");
 	const [creating, setCreating] = useState(false);
 	const [editing, setEditing] = useState<Sale | null>(null);
@@ -170,7 +171,7 @@ function RouteComponent() {
 				<h1 className="m-0 text-3xl font-bold text-slate-900">
 					Registro de Ventas
 				</h1>
-				{isAdmin && (
+				{canSell && (
 					<button
 						type="button"
 						onClick={() => setCreating(true)}

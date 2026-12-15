@@ -418,7 +418,9 @@ export async function searchClients(
 	signal?: AbortSignal,
 ): Promise<ClientLookup[]> {
 	const params = new URLSearchParams({ q: query });
-	const res = await fetch(`${API_URL}/client/search?${params}`, { signal });
+	const res = await apiFetch(`${API_URL}/client/search?${params}`, {
+		signal,
+	});
 	if (!res.ok) {
 		const body: ApiResponse<{ message?: string }> | null = await res
 			.json()
@@ -432,7 +434,7 @@ export async function searchClients(
 }
 
 export async function createClient(client: ClientData): Promise<ClientLookup> {
-	const res = await fetch(`${API_URL}/client`, {
+	const res = await apiFetch(`${API_URL}/client`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(client),
