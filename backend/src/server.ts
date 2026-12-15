@@ -137,7 +137,8 @@ const reservationService = new ReservationService(
 const reservationController = new ReservationController(reservationService);
 const reservationRouter = new ReservationRouter(reservationController);
 
-// Every business endpoint requires a signed-in user; only admins can modify data
+// Every business endpoint requires a signed-in user. Only admins can modify
+// data, except that the vendedor can register clients and sales
 app.use('/api/v1', requireAuth, requireAdminForWrites);
 app.use('/api/v1/formato', formatoRouter.router);
 app.use('/api/v1/brand', brandRouter.router);
