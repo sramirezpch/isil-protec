@@ -14,7 +14,6 @@ import { SaleService } from './application/services/sale.service';
 import { SupplierService } from './application/services/supplier.service';
 import { auth } from './infrastructure/auth/auth';
 import { env } from './infrastructure/config/environment';
-import { LookupTaxTaxIdValidator } from './infrastructure/external/lookuptax/lookuptax-tax-id.validator';
 import { SkipTaxIdValidator } from './infrastructure/external/skip-tax-id.validator';
 import { BrandRepository } from './infrastructure/postgres/repository/brand.repository';
 import { ClientRepository } from './infrastructure/postgres/repository/client.repository';
@@ -88,12 +87,11 @@ const franchiseController = new FranchiseController(franchiseService);
 const franchiseRouter = new FranchiseRouter(franchiseController);
 
 const supplierRepository = new SupplierRepository();
-const taxIdValidator = env.isDev
-  ? new SkipTaxIdValidator()
-  : new LookupTaxTaxIdValidator(env.taxIdApiKey, env.taxIdApiUrl);
-if (env.isDev) {
-  console.warn('Validación de Tax ID desactivada (NODE_ENV=development)');
-}
+// Tax ID validation is off in every environment for now. To turn it back on,
+// use new LookupTaxTaxIdValidator(env.taxIdApiKey, env.taxIdApiUrl) from
+// ./infrastructure/external/lookuptax/lookuptax-tax-id.validator
+const taxIdValidator = new SkipTaxIdValidator();
+console.warn('Validación de Tax ID desactivada');
 const supplierService = new SupplierService(supplierRepository, taxIdValidator);
 const supplierController = new SupplierController(supplierService);
 const supplierRouter = new SupplierRouter(supplierController);
